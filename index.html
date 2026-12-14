@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Feria Conecta - Plataforma integral de experiencia gastronómica: monitoreo en vivo, planificador de ruta, pre-órdenes y agenda personal">
+  <title>Feria Conecta | Plataforma Gastronómica Integral</title>
+  <link rel="stylesheet" href="CSS/styles.css">
+  <script src="Js/app.js" defer></script>
+</head>
+<body>
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Encabezado y navegación enfocada (30% Verde petróleo #134E4A) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand" data-nav="inicio" aria-label="Feria Conecta - Inicio">
+        <span class="brand-emblem" aria-hidden="true">FC</span>
+        <div>
+          <span class="brand-title">Feria Conecta</span>
+          <span class="brand-sub">Guía Inteligente de Feria</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navegación principal" class="main-nav">
+        <ul class="nav-list">
+          <li><a href="#inicio" class="nav-link active" data-nav="inicio" aria-current="page">Inicio</a></li>
+          <li><a href="#puestos" class="nav-link" data-nav="puestos">Puestos</a></li>
+          <li><a href="#programa" class="nav-link" data-nav="programa">Programa</a></li>
+          <li>
+            <a href="#favoritos" class="nav-link" data-nav="favoritos">
+              Mi Ruta &amp; Favoritos <span id="nav-fav-badge" class="nav-badge">0</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido-principal" class="container main-content">
+    <!-- Visibilidad del estado del sistema (Heurística 1 + ARIA live) -->
+    <div id="estado-global" class="status-toast" role="status" aria-live="polite"></div>
+
+    <!-- =====================================================
+         PANTALLA 1: INICIO (Centro de mando para visitantes)
+         ===================================================== -->
+    <section id="pantalla-inicio" class="screen active" aria-labelledby="titulo-inicio">
+      <div class="editorial-hero">
+        <div class="hero-lead">
+          <p class="kicker">Feria Gastronómica Lima · Edición 2026</p>
+          <h1 id="titulo-inicio">Planifica tu recorrido gastronómico sin filas ni platos agotados</h1>
+          <p class="lead-text">
+            Monitorea tiempos de espera en vivo, reserva tu turno de recojo sin hacer cola física, compara puestos lado a lado y arma tu itinerario culinario.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-go="puestos">
+              Explorar carta de puestos
+            </button>
+            <button type="button" class="btn btn-secondary" data-go="programa">
+              Ver agenda del día
+            </button>
+          </div>
+        </div>
+
+        <aside class="editorial-digest" aria-label="Telemetría de la feria en vivo">
+          <div class="digest-header">
+            <h2 class="digest-title">Panorama en vivo</h2>
+            <button type="button" id="btn-simular-actualizacion" class="btn btn-tertiary btn-sm">
+              Actualizar tiempos
+            </button>
+          </div>
+          <dl class="digest-metrics">
+            <div class="metric-row">
+              <dt>Puestos con platos disponibles</dt>
+              <dd id="metrica-disponibles">0 de 0</dd>
+            </div>
+            <div class="metric-row">
+              <dt>Espera mínima actual</dt>
+              <dd id="metrica-espera">-- min</dd>
+            </div>
+            <div class="metric-row">
+              <dt>Turnos de recojo activos</dt>
+              <dd id="metrica-turnos">0</dd>
+            </div>
+            <div class="metric-row">
+              <dt>Puestos en tu ruta</dt>
+              <dd id="metrica-favoritos">0</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <!-- Ticket de turno activo (si el usuario reservó un recojo rápido) -->
+      <section id="banner-turno-activo" class="active-ticket-banner" aria-live="polite" hidden></section>
+
+      <div class="editorial-columns">
+        <article class="editorial-card">
+          <span class="card-index">01</span>
+          <h3>Filtros y comparador</h3>
+          <p>Filtra por zona, disponibilidad o etiqueta dietética y compara hasta 2 puestos antes de caminar.</p>
+          <button type="button" class="btn btn-tertiary" data-go="puestos">Abrir Puestos</button>
+        </article>
+
+        <article class="editorial-card">
+          <span class="card-index">02</span>
+          <h3>Agenda personalizable</h3>
+          <p>Busca talleres de cocina o catas y guárdalos en tu itinerario personal con alertas de horario.</p>
+          <button type="button" class="btn btn-tertiary" data-go="programa">Explorar Programa</button>
+        </article>
+
+        <article class="editorial-card">
+          <span class="card-index">03</span>
+          <h3>Calculador de ruta</h3>
+          <p>Revisa tus puestos favoritos, el tiempo total estimado de espera y el presupuesto acumulado.</p>
+          <button type="button" class="btn btn-tertiary" data-go="favoritos">Ir a Mi Ruta</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PANTALLA 2: PUESTOS (Búsqueda, filtros avanzados, IA y turnos)
+         ===================================================== -->
+    <section id="pantalla-puestos" class="screen" aria-labelledby="titulo-puestos" hidden>
+      <div class="screen-top">
+        <div>
+          <p class="kicker">Carta y disponibilidad en vivo</p>
+          <h1 id="titulo-puestos">Puestos gastronómicos</h1>
+          <p class="lead-text">Filtra por zona, plato o tiempo de espera, o solicita una recomendación inteligente.</p>
+        </div>
+
+        <div class="top-action-group">
+          <button type="button" id="btn-simular-puestos" class="btn btn-secondary">
+            Simular actualización en vivo
+          </button>
+          <!-- 10% Terracota (#C2410C) para acción principal -->
+          <button type="button" id="btn-recomendar" class="btn btn-primary">
+            Recomendar puesto
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel de recomendación inteligente (Human-AI Interaction con control del usuario) -->
+      <div id="panel-recomendacion" class="recommendation-box" aria-live="polite" hidden></div>
+
+      <!-- Barra de herramientas avanzada -->
+      <div class="toolbar" role="region" aria-label="Filtros y ordenamiento de puestos">
+        <div class="control-group control-grow">
+          <label for="busqueda-puestos">Buscar plato o puesto</label>
+          <input
+            type="search"
+            id="busqueda-puestos"
+            placeholder="Ej. cabrito, ceviche, anticuchos, vegano...">
+        </div>
+
+        <div class="control-group">
+          <label for="filtro-zona">Zona</label>
+          <select id="filtro-zona">
+            <option value="todas">Todas las zonas</option>
+            <option value="Zona Norte">Zona Norte</option>
+            <option value="Zona Centro">Zona Centro</option>
+            <option value="Zona Sur">Zona Sur</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="orden-puestos">Ordenar por</label>
+          <select id="orden-puestos">
+            <option value="espera-asc">Menor tiempo de espera</option>
+            <option value="precio-asc">Menor precio</option>
+            <option value="nombre-asc">Nombre (A – Z)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="checkbox-control" for="filtro-disponibilidad">
+            <input type="checkbox" id="filtro-disponibilidad">
+            <span>Solo platos disponibles</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Barra de comparación rápida (aparece cuando se seleccionan puestos para comparar) -->
+      <div id="barra-comparador" class="compare-drawer" hidden></div>
+
+      <div class="section-divider">
+        <h2>Puestos listados</h2>
+        <span id="contador-puestos" class="counter-text"></span>
+      </div>
+
+      <div id="grid-puestos" class="menu-grid"></div>
+
+      <!-- Estado vacío con recuperación clara (Heurística 9) -->
+      <div id="vacio-puestos" class="empty-panel" hidden>
+        <p class="empty-heading">No se encontraron puestos</p>
+        <p class="empty-body">Ningún puesto coincide con la búsqueda o los filtros aplicados.</p>
+        <button type="button" id="btn-restablecer-puestos" class="btn btn-secondary">
+          Limpiar filtros y búsqueda
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PANTALLA 3: PROGRAMA (Agenda visual + Mi Itinerario)
+         ===================================================== -->
+    <section id="pantalla-programa" class="screen" aria-labelledby="titulo-programa" hidden>
+      <div class="screen-top">
+        <div>
+          <p class="kicker">Actividades, talleres y catas</p>
+          <h1 id="titulo-programa">Programa del día</h1>
+          <p class="lead-text">Filtra por zona o palabra clave y marca las actividades que deseas incluir en tu agenda.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-go="puestos">
+          Explorar puestos cercanos
+        </button>
+      </div>
+
+      <div class="toolbar" role="region" aria-label="Filtros del programa">
+        <div class="control-group control-grow">
+          <label for="busqueda-eventos">Buscar actividad o ponente</label>
+          <input
+            type="search"
+            id="busqueda-eventos"
+            placeholder="Ej. ceviche, café, parrilla, música...">
+        </div>
+
+        <div class="control-group">
+          <label for="filtro-zona-programa">Zona</label>
+          <select id="filtro-zona-programa">
+            <option value="todas">Todas las zonas</option>
+            <option value="Zona Norte">Zona Norte</option>
+            <option value="Zona Centro">Zona Centro</option>
+            <option value="Zona Sur">Zona Sur</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="checkbox-control" for="filtro-solo-agendados">
+            <input type="checkbox" id="filtro-solo-agendados">
+            <span>Solo mi agenda (<span id="count-agendados">0</span>)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-divider">
+        <h2>Agenda visual</h2>
+        <span id="contador-eventos" class="counter-text"></span>
+      </div>
+
+      <div id="agenda-eventos" class="visual-agenda"></div>
+
+      <div id="vacio-eventos" class="empty-panel" hidden>
+        <p class="empty-heading">No se encontraron eventos</p>
+        <p class="empty-body">Prueba con otro término de búsqueda o desactiva los filtros activos.</p>
+        <button type="button" id="btn-restablecer-eventos" class="btn btn-secondary">
+          Limpiar filtros de programa
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PANTALLA 4: FAVORITOS Y PLANIFICADOR DE RUTA
+         ===================================================== -->
+    <section id="pantalla-favoritos" class="screen" aria-labelledby="titulo-favoritos" hidden>
+      <div class="screen-top">
+        <div>
+          <p class="kicker">Planificador personal persistente</p>
+          <h1 id="titulo-favoritos">Mi Ruta &amp; Favoritos</h1>
+          <p class="lead-text">Tus puestos guardados y turnos de recojo se mantienen al recargar el navegador.</p>
+        </div>
+        <div class="top-action-group">
+          <button type="button" id="btn-vaciar-favoritos" class="btn btn-secondary">
+            Vaciar lista
+          </button>
+          <button type="button" class="btn btn-primary" data-go="puestos">
+            Agregar más puestos
+          </button>
+        </div>
+      </div>
+
+      <!-- Resumen calculado de la ruta del visitante -->
+      <div id="resumen-ruta-box" class="route-summary-bar" hidden>
+        <div class="route-stat">
+          <span>Puestos seleccionados</span>
+          <strong id="ruta-total-puestos">0</strong>
+        </div>
+        <div class="route-stat">
+          <span>Espera acumulada estimada</span>
+          <strong id="ruta-total-espera">0 min</strong>
+        </div>
+        <div class="route-stat">
+          <span>Presupuesto referencial</span>
+          <strong id="ruta-total-precio">S/ 0.00</strong>
+        </div>
+        <div class="route-stat">
+          <span>Zonas a visitar</span>
+          <strong id="ruta-zonas">—</strong>
+        </div>
+      </div>
+
+      <!-- Sección de turnos reservados -->
+      <div id="seccion-turnos-favoritos" class="tickets-container" hidden></div>
+
+      <div id="grid-favoritos" class="menu-grid"></div>
+
+      <div id="vacio-favoritos" class="empty-panel" hidden>
+        <p class="empty-heading">Aún no has guardado puestos en tu ruta</p>
+        <p class="empty-body">Marca puestos como favoritos en la sección «Puestos» para calcular tiempos y presupuesto.</p>
+        <button type="button" class="btn btn-primary" data-go="puestos">
+          Ir a Puestos
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal accesible para reservar turno de recojo sin fila física -->
+  <dialog id="modal-turno" class="editorial-modal" aria-labelledby="modal-turno-titulo">
+    <form id="form-turno" method="dialog" class="modal-content">
+      <div class="modal-header">
+        <div>
+          <p class="kicker">Recojo sin fila</p>
+          <h2 id="modal-turno-titulo">Reservar turno de atención</h2>
+        </div>
+        <button type="button" id="btn-cerrar-modal" class="btn btn-tertiary btn-sm" aria-label="Cerrar ventana">
+          Cerrar
+        </button>
+      </div>
+
+      <p id="modal-puesto-info" class="modal-subtitle"></p>
+
+      <div class="form-field">
+        <label for="input-visitante">Tu nombre o alias para el llamado</label>
+        <input
+          type="text"
+          id="input-visitante"
+          name="visitante"
+          placeholder="Ej. Camila P."
+          aria-describedby="error-visitante"
+          required>
+        <p id="error-visitante" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="form-field">
+        <label for="select-porciones">Cantidad de porciones</label>
+        <select id="select-porciones" name="porciones">
+          <option value="1">1 porción</option>
+          <option value="2">2 porciones</option>
+          <option value="3">3 porciones</option>
+          <option value="4">4 porciones</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-cancelar-turno" class="btn btn-secondary">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Confirmar turno</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Feria Conecta · Plataforma de experiencia gastronómica inclusiva y transparente · 2026</p>
+    </div>
+  </footer>
+</body>
+</html>
